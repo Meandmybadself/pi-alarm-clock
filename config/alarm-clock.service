@@ -1,0 +1,19 @@
+[Unit]
+Description=Alarm Clock Server
+After=network.target
+
+[Service]
+Type=simple
+User=jeffery
+WorkingDirectory=/home/jeffery/alarm-clock/server
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/node /home/jeffery/alarm-clock/server/dist/index.js
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+

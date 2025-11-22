@@ -1,0 +1,22 @@
+{
+  "name": "alarm-clock-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Raspberry Pi Children's Alarm Clock - Complete system",
+  "scripts": {
+    "setup": "./scripts/dev-setup.sh",
+    "build": "./scripts/build-all.sh",
+    "backup": "./scripts/backup.sh",
+    "health": "./scripts/health-check.sh"
+  },
+  "keywords": [
+    "alarm-clock",
+    "raspberry-pi",
+    "children",
+    "kiosk",
+    "touchscreen"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+

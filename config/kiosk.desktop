@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Alarm Clock Kiosk
+Exec=/home/jeffery/alarm-clock/config/kiosk.sh
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+

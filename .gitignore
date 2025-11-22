@@ -1,0 +1,28 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+.env
+.env.local
+
+# Server
+server/data/*.db
+server/data/*.db-journal
+server/assets/sounds/*
+!server/assets/sounds/.gitkeep
+
+# Client build artifacts
+client/*/dist/
+client/*/build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+
