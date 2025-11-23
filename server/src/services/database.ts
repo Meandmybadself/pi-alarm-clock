@@ -139,7 +139,6 @@ export const getSettings = (): Settings => {
   return {
     volume: row.volume,
     fadeInDuration: row.fadeInDuration,
-    snoozeMinutes: row.snoozeMinutes,
     displayBrightness: row.displayBrightness
   };
 };
@@ -155,10 +154,6 @@ export const updateSettings = (settings: Partial<Settings>): boolean => {
   if (settings.fadeInDuration !== undefined) {
     fields.push('fadeInDuration = ?');
     values.push(settings.fadeInDuration);
-  }
-  if (settings.snoozeMinutes !== undefined) {
-    fields.push('snoozeMinutes = ?');
-    values.push(settings.snoozeMinutes);
   }
   if (settings.displayBrightness !== undefined) {
     fields.push('displayBrightness = ?');

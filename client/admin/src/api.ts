@@ -64,6 +64,10 @@ export const api = {
       method: 'POST',
       body: formData,
     });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Upload failed' }));
+      throw new Error(error.error || `Upload failed with status ${response.status}`);
+    }
     return response.json();
   },
 

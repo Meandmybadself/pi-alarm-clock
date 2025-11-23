@@ -400,20 +400,6 @@ const SettingsPanel = ({ settings, onUpdate }: any) => {
 
       <div className="setting-item">
         <label>
-          Snooze Duration
-          <span className="setting-value">{settings.snoozeMinutes} min</span>
-        </label>
-        <input
-          type="range"
-          min="1"
-          max="30"
-          value={settings.snoozeMinutes}
-          onChange={(e) => onUpdate({ snoozeMinutes: parseInt(e.target.value) })}
-        />
-      </div>
-
-      <div className="setting-item">
-        <label>
           Display Brightness
           <span className="setting-value">{settings.displayBrightness}%</span>
         </label>

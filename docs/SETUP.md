@@ -155,6 +155,41 @@ sudo nano /etc/lightdm/lightdm.conf
 # xserver-command=X -s 0 -dpms
 ```
 
+### 6a. Configure Touchscreen Calibration
+
+If the touchscreen coordinates don't align with the display (e.g., touching left edge moves cursor to top), you need to apply a transformation matrix.
+
+```bash
+# Check your touchscreen device
+DISPLAY=:0 xinput list
+
+# For a display rotated 90° clockwise (right), apply this transformation:
+DISPLAY=:0 xinput set-prop "10-005d Goodix Capacitive TouchScreen" 'Coordinate Transformation Matrix' 0 1 0 -1 0 1 0 0 1
+
+# Test the touchscreen - it should now be aligned
+
+# Make it permanent by creating an X11 config file:
+sudo mkdir -p /etc/X11/xorg.conf.d
+sudo nano /etc/X11/xorg.conf.d/40-goodix-touchscreen.conf
+
+# Add this content:
+Section "InputClass"
+    Identifier "Goodix Capacitive TouchScreen"
+    MatchProduct "Goodix Capacitive TouchScreen"
+    MatchDevicePath "/dev/input/event*"
+    # Rotate touchscreen 90 degrees clockwise to match display rotation
+    Option "TransformationMatrix" "0 1 0 -1 0 1 0 0 1"
+EndSection
+
+# Save and exit. The kiosk.sh script also applies this automatically.
+```
+
+**Transformation matrices for different rotations:**
+- Normal (0°): `1 0 0 0 1 0 0 0 1`
+- Right (90° CW): `0 1 0 -1 0 1 0 0 1`
+- Inverted (180°): `-1 0 1 0 -1 1 0 0 1`
+- Left (270° CW): `0 -1 1 1 0 0 0 0 1`
+
 ### 7. Configure SSH Welcome Message
 
 ```bash

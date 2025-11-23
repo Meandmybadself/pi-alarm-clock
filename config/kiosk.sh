@@ -10,6 +10,10 @@ if [ -n "$DISPLAY_OUTPUT" ]; then
     xrandr --output "$DISPLAY_OUTPUT" --rotate right
 fi
 
+# Fix touchscreen coordinate system to match display rotation
+# Apply transformation matrix: 90 degrees clockwise (right)
+xinput set-prop "10-005d Goodix Capacitive TouchScreen" 'Coordinate Transformation Matrix' 0 1 0 -1 0 1 0 0 1 2>/dev/null || true
+
 # Disable screen blanking
 xset s off
 xset -dpms

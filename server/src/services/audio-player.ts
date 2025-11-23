@@ -1,4 +1,4 @@
-import { exec } from 'child_process';
+import { exec, spawn, ChildProcess } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
 import fs from 'fs';
@@ -6,7 +6,7 @@ import fs from 'fs';
 const execAsync = promisify(exec);
 
 export class AudioPlayer {
-  private currentProcess: any = null;
+  private currentProcess: ChildProcess | null = null;
   private isPlaying = false;
   private currentVolume = 50;
   private fadeInterval: NodeJS.Timeout | null = null;
@@ -35,10 +35,18 @@ export class AudioPlayer {
 
     // Use mpg123 for MP3 playback (install via apt: sudo apt-get install mpg123)
     // Loop the audio continuously
-    this.currentProcess = exec(`mpg123 --loop -1 "${soundPath}"`, (error) => {
-      if (error && this.isPlaying) {
-        console.error('Audio playback error:', error);
+    this.currentProcess = spawn('mpg123', ['--loop', '-1', soundPath]);
+    
+    this.currentProcess.on('error', (error) => {
+      console.error('Audio playback error:', error);
+      this.isPlaying = false;
+    });
+    
+    this.currentProcess.on('exit', (code) => {
+      if (this.isPlaying && code !== 0 && code !== null) {
+        console.error(`mpg123 exited with code ${code}`);
       }
+      this.isPlaying = false;
     });
   }
 
@@ -51,7 +59,20 @@ export class AudioPlayer {
     }
 
     if (this.currentProcess) {
-      this.currentProcess.kill();
+      try {
+        // Kill the process and all its children
+        this.currentProcess.kill('SIGTERM');
+        
+        // Also try to kill any lingering mpg123 processes
+        try {
+          await execAsync('killall mpg123 2>/dev/null || true');
+        } catch (e) {
+          // Ignore errors if no processes found
+        }
+      } catch (error) {
+        console.error('Error stopping audio:', error);
+      }
+      
       this.currentProcess = null;
     }
   }

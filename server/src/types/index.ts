@@ -12,12 +12,11 @@ export interface Alarm {
 export interface Settings {
   volume: number; // 0-100
   fadeInDuration: number; // seconds
-  snoozeMinutes: number;
   displayBrightness: number; // 0-100
 }
 
 export interface AlarmEvent {
-  type: 'alarm_triggered' | 'alarm_dismissed' | 'alarm_snoozed' | 'settings_updated' | 'next_alarm_changed';
+  type: 'alarm_triggered' | 'alarm_dismissed' | 'settings_updated' | 'next_alarm_changed';
   data?: any;
 }
 

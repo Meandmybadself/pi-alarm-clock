@@ -54,6 +54,16 @@ router.post('/', upload.single('sound'), (req: Request, res: Response) => {
     console.error('Error uploading file:', error);
     res.status(500).json({ error: 'Failed to upload file' });
   }
+}, (error: any, req: Request, res: Response, next: any) => {
+  // Multer error handler
+  console.error('Multer error:', error);
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'File too large. Maximum size is 50MB.' });
+    }
+    return res.status(400).json({ error: error.message });
+  }
+  res.status(500).json({ error: error.message || 'Failed to upload file' });
 });
 
 // GET list all sound files

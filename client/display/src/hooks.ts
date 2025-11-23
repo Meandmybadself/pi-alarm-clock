@@ -8,7 +8,7 @@ interface NextAlarm {
 }
 
 interface AlarmEvent {
-  type: 'alarm_triggered' | 'alarm_dismissed' | 'alarm_snoozed' | 'settings_updated' | 'next_alarm_changed';
+  type: 'alarm_triggered' | 'alarm_dismissed' | 'settings_updated' | 'next_alarm_changed';
   data?: any;
 }
 
@@ -89,5 +89,22 @@ export const useNextAlarm = (triggerRefresh: any) => {
   }, [triggerRefresh]);
 
   return nextAlarm;
+};
+
+export type Theme = 'light' | 'dark';
+
+export const useTheme = (): Theme => {
+  const [theme, setTheme] = useState<Theme>('light');
+  const currentTime = useCurrentTime();
+
+  useEffect(() => {
+    const hour = currentTime.getHours();
+    // Dark mode: 6pm (18:00) - 8am (08:00) = white background, black text
+    // Light mode: 8am (08:00) - 6pm (18:00) = black background, white text
+    const isDarkMode = hour >= 18 || hour < 8;
+    setTheme(isDarkMode ? 'dark' : 'light');
+  }, [currentTime]);
+
+  return theme;
 };
 

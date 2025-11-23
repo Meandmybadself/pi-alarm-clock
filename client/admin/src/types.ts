@@ -12,7 +12,6 @@ export interface Alarm {
 export interface Settings {
   volume: number;
   fadeInDuration: number;
-  snoozeMinutes: number;
   displayBrightness: number;
 }
 

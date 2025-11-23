@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useWebSocket, useCurrentTime, useNextAlarm } from './hooks';
+import { useWebSocket, useCurrentTime, useTheme } from './hooks';
 import './App.css';
 
 const App = () => {
-  const { isConnected, lastEvent } = useWebSocket();
+  const { lastEvent } = useWebSocket();
   const currentTime = useCurrentTime();
+  const theme = useTheme();
   const [isAlarmActive, setIsAlarmActive] = useState(false);
   const [alarmFlash, setAlarmFlash] = useState(false);
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const nextAlarm = useNextAlarm(refreshTrigger);
 
   useEffect(() => {
     if (!lastEvent) return;
@@ -18,11 +17,7 @@ const App = () => {
         setIsAlarmActive(true);
         break;
       case 'alarm_dismissed':
-      case 'alarm_snoozed':
         setIsAlarmActive(false);
-        break;
-      case 'next_alarm_changed':
-        setRefreshTrigger(prev => prev + 1);
         break;
     }
   }, [lastEvent]);
@@ -51,21 +46,12 @@ const App = () => {
     }
   };
 
-  const handleSnooze = async () => {
-    if (!isAlarmActive) return;
-
-    try {
-      await fetch('/api/alarms/0/snooze', { method: 'POST' });
-      setIsAlarmActive(false);
-    } catch (error) {
-      console.error('Failed to snooze alarm:', error);
-    }
-  };
-
   const formatTime = (date: Date): string => {
-    const hours = date.getHours().toString().padStart(2, '0');
+    const hours24 = date.getHours();
+    const hours12 = hours24 % 12 || 12;
     const minutes = date.getMinutes().toString().padStart(2, '0');
-    return `${hours}:${minutes}`;
+    const period = hours24 >= 12 ? 'PM' : 'AM';
+    return `${hours12}:${minutes} ${period}`;
   };
 
   const formatDate = (date: Date): string => {
@@ -75,33 +61,8 @@ const App = () => {
     return `${days[date.getDay()]}, ${months[date.getMonth()]} ${date.getDate()}`;
   };
 
-  const formatNextAlarmTime = (isoString: string): string => {
-    const date = new Date(isoString);
-    const now = new Date();
-    const tomorrow = new Date(now);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    const isToday = date.toDateString() === now.toDateString();
-    const isTomorrow = date.toDateString() === tomorrow.toDateString();
-
-    const timeStr = formatTime(date);
-
-    if (isToday) {
-      return `Today at ${timeStr}`;
-    } else if (isTomorrow) {
-      return `Tomorrow at ${timeStr}`;
-    } else {
-      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      return `${days[date.getDay()]} at ${timeStr}`;
-    }
-  };
-
   return (
-    <div className={`app ${alarmFlash ? 'alarm-flash' : ''}`}>
-      <div className="status-indicator">
-        <div className={`connection-dot ${isConnected ? 'connected' : 'disconnected'}`} />
-      </div>
-
+    <div className={`app theme-${theme} ${alarmFlash ? 'alarm-flash' : ''}`}>
       {isAlarmActive ? (
         <div className="alarm-screen">
           <div className="alarm-message">ALARM!</div>
@@ -109,9 +70,6 @@ const App = () => {
           <div className="alarm-buttons">
             <button className="alarm-button dismiss-button" onClick={handleDismiss}>
               Dismiss
-            </button>
-            <button className="alarm-button snooze-button" onClick={handleSnooze}>
-              Snooze
             </button>
           </div>
         </div>
@@ -121,18 +79,7 @@ const App = () => {
             <div className="time">{formatTime(currentTime)}</div>
           </div>
 
-          <div className="date">{formatDate(currentTime)}</div>
-
-          {nextAlarm && (
-            <div className="next-alarm">
-              <div className="next-alarm-icon">⏰</div>
-              <div className="next-alarm-text">
-                <div className="next-alarm-label">Next alarm</div>
-                <div className="next-alarm-time">{formatNextAlarmTime(nextAlarm.nextOccurrence)}</div>
-                <div className="next-alarm-name">{nextAlarm.name}</div>
-              </div>
-            </div>
-          )}
+          <div className="date">{formatDate(currentTime).toUpperCase()}</div>
         </>
       )}
     </div>

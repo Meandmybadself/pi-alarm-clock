@@ -130,16 +130,5 @@ router.post('/:id/dismiss', async (req: Request, res: Response) => {
   }
 });
 
-// POST snooze active alarm
-router.post('/:id/snooze', async (req: Request, res: Response) => {
-  try {
-    await alarmScheduler.snoozeAlarm();
-    res.json({ success: true });
-  } catch (error) {
-    console.error('Error snoozing alarm:', error);
-    res.status(500).json({ error: 'Failed to snooze alarm' });
-  }
-});
-
 export default router;
 

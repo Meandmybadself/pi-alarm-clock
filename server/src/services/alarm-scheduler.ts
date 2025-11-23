@@ -6,7 +6,6 @@ import { broadcastEvent } from './websocket';
 
 class AlarmScheduler {
   private activeAlarm: number | null = null;
-  private snoozeTimeout: NodeJS.Timeout | null = null;
   private checkTask: cron.ScheduledTask | null = null;
 
   start(): void {
@@ -77,45 +76,11 @@ class AlarmScheduler {
     await audioPlayer.stop();
     this.activeAlarm = null;
 
-    if (this.snoozeTimeout) {
-      clearTimeout(this.snoozeTimeout);
-      this.snoozeTimeout = null;
-    }
-
     broadcastEvent({
       type: 'alarm_dismissed'
     });
 
     console.log('Alarm dismissed');
-  }
-
-  async snoozeAlarm(): Promise<void> {
-    if (this.activeAlarm === null) return;
-
-    const alarmId = this.activeAlarm;
-    await audioPlayer.stop();
-    this.activeAlarm = null;
-
-    const settings = getSettings();
-    const snoozeMs = settings.snoozeMinutes * 60 * 1000;
-
-    broadcastEvent({
-      type: 'alarm_snoozed',
-      data: { snoozeMinutes: settings.snoozeMinutes }
-    });
-
-    console.log(`Alarm snoozed for ${settings.snoozeMinutes} minutes`);
-
-    this.snoozeTimeout = setTimeout(async () => {
-      const alarms = getAllAlarms();
-      const alarm = alarms.find(a => a.id === alarmId);
-      
-      if (alarm && alarm.enabled) {
-        await this.triggerAlarm(alarm);
-      }
-      
-      this.snoozeTimeout = null;
-    }, snoozeMs);
   }
 
   getActiveAlarm(): number | null {
